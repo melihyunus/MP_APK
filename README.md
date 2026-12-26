@@ -1,56 +1,61 @@
-# Welcome to your Expo app 👋
+# Sade Müzik: Reklamsız Çevrimdışı Müzik Oynatıcı
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Telefondaki MP3 ve diğer ses dosyalarını çalan, reklamsız ve internet izni olmayan bir Android müzik oynatıcı.
+Kotlin ve Jetpack Compose ile yazıldı. Çalma işi Media3 (ExoPlayer) tarafından arka planda yapılıyor.
 
-## Get started
+**APK indir:** [Releases](https://github.com/melihyunus/MP_APK/releases/latest) (Android 10 ve üzeri)
 
-1. Install dependencies
+> Bu proje daha önce React Native/Expo ile yazılmıştı. O sürüm kendi kendine kapanıyordu. Uygulama baştan, doğrudan Android'in kendi araçlarıyla yeniden yazıldı.
 
-   ```bash
-   npm install
-   ```
+## Özellikler
 
-2. Start the app
+- **Arka planda çalma:** Ekran kapalıyken ve uygulama son kullanılanlardan kaydırılıp kapatılsa bile müzik devam eder.
+- **Kulaklık desteği:** Bluetooth ve kablolu kulaklık tuşlarıyla oynat, duraklat ve şarkı değiştir. Kulaklık bağlantısı kesilince müzik otomatik durur.
+- **Kaldığı yerden devam:** Çalma sırası, şarkı ve saniye diske yazılır. Sistem uygulamayı kapatsa bile kulaklık tuşuna basınca aynı yerden devam eder.
+- **Yeni müzik bildirimi:** Telefona yeni şarkı eklenince bildirim gelir. Uygulama kapalıyken de çalışır.
+- **Kütüphane:** Şarkılar, son eklenenler, sanatçılar, çalma listeleri, favoriler. Sıralama, Türkçe karakterlere duyarlı arama, hızlı kaydırma çubuğu.
+- **Etiket temizleme:** "y2mate", "Official Video", "_192kbps" gibi indirme kalıntılarını şarkı adından temizler. Bozuk ("???") etiketlerde dosya adını kullanır.
+- **Çalma sırası:** Sıradaki olarak çal, sıraya ekle, sıradan çıkar, karıştır, tekrarla.
+- **Uyku zamanlayıcısı:** Belirli bir süre sonra ya da şarkı bitince sesi yavaşça kısarak durdurur.
+- **Hata kaydı:** Çökmeler, çalınamayan dosyalar ve sistemin uygulamayı beklenmedik şekilde kapatması bir günlüğe yazılır. Günlük uygulamanın içinden paylaşılabilir.
+- **Sağlamlık:** Bozuk bir dosya uygulamayı durdurmaz, sonraki şarkıya geçilir.
+- Açık ve koyu tema, Türkçe ve İngilizce arayüz.
 
-   ```bash
-   npx expo start
-   ```
+## Teknolojiler
 
-In the output, you'll find options to open the app in a
+| Alan | Kullanılan |
+|---|---|
+| Dil | Kotlin |
+| Arayüz | Jetpack Compose, Material 3 |
+| Çalma | AndroidX Media3: ExoPlayer, MediaSessionService, MediaController |
+| Arka plan işleri | WorkManager (MediaStore değişikliğini dinleyen içerik tetikleyicisi) |
+| Veri | MediaStore, AtomicFile ile JSON kayıt, SharedPreferences |
+| Hata takibi | Yakalanmamış hata yakalayıcı + ApplicationExitInfo |
+| Test | JUnit birim testleri (etiket temizleme, arama, sıralama, karıştırma sırası, liste kaydı) |
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## Proje yapısı
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```
+app/src/main/java/com/sademuzik/player/
+├── data/       Kütüphane taraması, şarkı modeli, listeler, kayıt, kapak resimleri, hata günlüğü
+├── playback/   Çalma servisi, kontrolcü, özel karıştırma sırası, uyku zamanlayıcısı
+├── notify/     Yeni müzik bildirimi (WorkManager)
+└── ui/         Compose ekranları: liste, oynatıcı, alt sayfalar, tema
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+## Derleme
 
-### Other setup steps
+Android SDK (platform 37) ve JDK 17 gerekir.
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+```bash
+./gradlew assembleDebug          # hata ayıklama APK'sı
+./gradlew testDebugUnitTest      # birim testleri
+./gradlew assembleRelease        # küçültülmüş sürüm APK'sı
+```
 
-## Learn more
+Sürüm APK'sını kendi anahtarınla imzalamak için proje köküne bir `keystore.properties` dosyası koy
+(`storeFile`, `storePassword`, `keyAlias`). Dosya yoksa sürüm, hata ayıklama anahtarıyla imzalanır.
 
-To learn more about developing your project with Expo, look at the following resources:
+## İzinler
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Sadece müzik dosyalarını okuma, bildirim gösterme ve arka planda çalma izinleri istenir. **İnternet izni yoktur**, uygulama hiçbir veri göndermez.
